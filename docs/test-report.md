@@ -68,7 +68,23 @@ in the schema cache"
 This report will be updated with the verbatim `npm run test:report` output (pass/fail counts and
 coverage) immediately after the schema is applied and the suite is executed. No pass is claimed here.
 
-## 5. Known fixes made after real failures
+## 5. Live API smoke test (real Supabase Auth) — PASS
+
+With `npm run dev` running and no database schema applied yet:
+
+```
+GET  /health                                  -> 200 {"status":"ok","service":"incubyte-events-api"}
+POST /api/auth/register (invalid email/password) -> 400 VALIDATION_ERROR with field errors
+GET  /api/events (no Authorization header)    -> 401 UNAUTHORIZED
+POST /api/auth/register (unique email)        -> 201, access_token present, role "user"
+POST /api/auth/login (same credentials)       -> 200, access_token present
+GET  /api/events (valid JWT)                  -> 404 (expected: tables not created yet)
+```
+
+This confirms registration/login, JWT issuance and the validation/auth guards work against the real
+Supabase Auth service.
+
+## 6. Known fixes made after real failures
 
 - `parseOrThrow` inferred zod *input* rather than *output* types → fixed with `z.output<S>`.
 - `searchSchema.pick()` invalid on a refined schema → extracted `paginationSchema`.
