@@ -162,11 +162,30 @@ export async function bookEvent(
   tickets: number,
   token: string,
 ): Promise<{ booking: any; available_seats: number }> {
-  const booking = await rpc<any>('book_tickets', {
+  const result = await rpc<any>('book_tickets', {
     p_event_id: eventId,
     p_user_id: userId,
     p_tickets: tickets,
   }, token);
+
+  // The RPC returns booking_id and the price snapshot but not booked_at/id.
+  // Read the persisted row (RLS allows the owner) so the API returns the full record.
+  const bookingRows = await rest<any[]>('bookings', {
+    jwt: token,
+    params: { select: '*', id: `eq.${encodeURIComponent(result.booking_id)}`, limit: '1' },
+  });
+  const row = bookingRows?.[0] ?? result;
+  const booking = {
+    id: row.id ?? result.booking_id,
+    user_id: row.user_id ?? userId,
+    event_id: row.event_id ?? eventId,
+    tickets: Number(row.tickets ?? tickets),
+    unit_price: Number(row.unit_price ?? result.unit_price),
+    total_price: Number(row.total_price ?? result.total_price),
+    status: row.status ?? 'confirmed',
+    booked_at: row.booked_at,
+  };
+
   const rows = await rest<Array<{ available_seats: number }>>('events', {
     jwt: token,
     params: { select: 'available_seats', id: `eq.${encodeURIComponent(eventId)}`, limit: '1' },
