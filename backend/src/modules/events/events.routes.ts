@@ -34,7 +34,9 @@ router.get('/search', requireAuth, async (req, res, next) => {
 router.get('/', requireAuth, async (req, res, next) => {
   try {
     const { page, limit } = parseOrThrow(paginationSchema, req.query);
-    res.status(200).json(await listEvents(req.accessToken!, page, limit));
+    res.status(200).json(await listEvents(
+      req.accessToken!, page, limit, req.query.all === 'true' && req.user?.role === 'admin',
+    ));
   } catch (error) {
     next(error);
   }

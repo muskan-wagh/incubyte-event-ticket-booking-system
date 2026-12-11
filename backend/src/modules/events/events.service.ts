@@ -48,13 +48,14 @@ export async function listEvents(
   token: string,
   page = 1,
   limit = 12,
+  includeAll = false,
 ): Promise<PageResult<EventDto>> {
-  const { data, total } = await restPage<any[]>('event_listings', {
+  const { data, total } = await restPage<any[]>(includeAll ? 'events' : 'event_listings', {
     jwt: token,
     params: {
       select: '*',
-      starts_at: `gt.${nowIso()}`,
-      order: 'starts_at.asc',
+      ...(includeAll ? {} : { starts_at: `gt.${nowIso()}` }),
+      order: includeAll ? 'starts_at.desc' : 'starts_at.asc',
       limit: String(limit),
       offset: String((page - 1) * limit),
     },
