@@ -25,7 +25,7 @@ select table_name from information_schema.tables
 -- expect: bookings, event_categories, event_listings (view), events, profiles
 
 select id, event_code, available_seats from public.events order by starts_at;
-select p.email, p.role from public.profiles p order by p.email;
+select p.email, p.role from public.incubyte_profiles p order by p.email;
 ```
 
 **Option B — CLI / psql**
@@ -56,7 +56,7 @@ production project. Delete these users or rotate passwords before exposing a pro
 ## How the security model works
 
 - `auth.users` is owned by Supabase Auth. A trigger `on_auth_user_created` runs `handle_new_user()`,
-  which inserts a `public.profiles` row with the role **hard-coded to `'user'`**. Client metadata is
+  which inserts a `public.incubyte_profiles` row with the role **hard-coded to `'user'`**. Client metadata is
   never used for roles, so a user cannot register as an admin.
 - Only privileged SQL or a service-role client can change `profiles.role`; the
   `prevent_role_self_assignment()` trigger and column-level grants enforce this.

@@ -51,7 +51,7 @@ export function mapRestError(status: number, body: unknown): ApiError {
     if (/event_code/i.test(rawMessage)) {
       return new ApiError(409, 'DUPLICATE_EVENT_CODE', 'An event with this event code already exists');
     }
-    if (/profiles_email|users_email/i.test(rawMessage)) {
+    if (/incubyte_profiles_email|profiles_email|users_email/i.test(rawMessage)) {
       return new ApiError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
     }
     return new ApiError(409, 'CONFLICT', 'A record with these details already exists');

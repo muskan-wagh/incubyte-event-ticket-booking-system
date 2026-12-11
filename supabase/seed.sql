@@ -81,7 +81,7 @@ end $$;
 -- The handle_new_user() trigger created profiles with role='user' for both.
 -- Promote the demo admin explicitly. This is the ONLY supported admin path:
 -- privileged SQL or the Supabase dashboard - never a public API endpoint.
-update public.profiles
+update public.incubyte_profiles
    set role = 'admin'
  where email = 'admin@incubyte.test'
    and role <> 'admin';

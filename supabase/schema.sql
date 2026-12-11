@@ -24,7 +24,7 @@ create table if not exists public.event_categories (
 comment on table public.event_categories is
   'Allowed event categories (concert, conference, sports, theatre, other).';
 
-create table if not exists public.profiles (
+create table if not exists public.incubyte_profiles (
   id         uuid primary key references auth.users(id) on delete cascade,
   email      text not null unique,
   full_name  text not null default '',
@@ -34,7 +34,7 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
-comment on table public.profiles is
+comment on table public.incubyte_profiles is
   'One row per auth user. Role is the DB source of truth for RBAC.';
 
 create table if not exists public.events (
@@ -55,7 +55,7 @@ create table if not exists public.events (
   total_seats    integer not null check (total_seats >= 0),
   available_seats integer not null
                  check (available_seats >= 0 and available_seats <= total_seats),
-  created_by     uuid references public.profiles(id) on delete set null,
+  created_by     uuid references public.incubyte_profiles(id) on delete set null,
   -- Soft delete: keeps booking/audit history; excluded from all listings.
   archived_at    timestamptz,
   created_at     timestamptz not null default now(),
@@ -69,7 +69,7 @@ comment on column public.events.available_seats is
 
 create table if not exists public.bookings (
   id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null references public.profiles(id) on delete restrict,
+  user_id     uuid not null references public.incubyte_profiles(id) on delete restrict,
   event_id    uuid not null references public.events(id) on delete restrict,
   tickets     integer not null check (tickets >= 1),
   -- Snapshot of events.ticket_price at the moment of booking.
@@ -125,13 +125,13 @@ security definer
 set search_path = public, pg_temp
 as $$
   select exists (
-    select 1 from public.profiles
+    select 1 from public.incubyte_profiles
     where id = p_user_id and role = 'admin'
   );
 $$;
 
 comment on function public.is_admin(uuid) is
-  'Returns true only when the given user has the admin role in public.profiles.';
+  'Returns true only when the given user has the admin role in public.incubyte_profiles.';
 
 -- Hard stop against privilege escalation from the API/PostgREST.
 create or replace function public.prevent_role_self_assignment()
@@ -161,7 +161,7 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
-  insert into public.profiles (id, email, full_name, role)
+  insert into public.incubyte_profiles (id, email, full_name, role)
   values (
     new.id,
     coalesce(new.email, new.id::text || '@no-email.local'),
@@ -498,14 +498,14 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
-drop trigger if exists profiles_prevent_role_change on public.profiles;
+drop trigger if exists profiles_prevent_role_change on public.incubyte_profiles;
 create trigger profiles_prevent_role_change
-  before update on public.profiles
+  before update on public.incubyte_profiles
   for each row execute function public.prevent_role_self_assignment();
 
-drop trigger if exists profiles_set_updated_at on public.profiles;
+drop trigger if exists profiles_set_updated_at on public.incubyte_profiles;
 create trigger profiles_set_updated_at
-  before update on public.profiles
+  before update on public.incubyte_profiles
   for each row execute function public.set_updated_at();
 
 drop trigger if exists events_set_updated_at on public.events;
@@ -535,20 +535,20 @@ comment on view public.event_listings is
 -- 7. Row Level Security
 -- -----------------------------------------------------------------------------
 
-alter table public.profiles        enable row level security;
+alter table public.incubyte_profiles        enable row level security;
 alter table public.event_categories enable row level security;
 alter table public.events          enable row level security;
 alter table public.bookings        enable row level security;
 
 -- Profiles: read self (admin reads all); update own non-role columns only.
-drop policy if exists profiles_select_self_or_admin on public.profiles;
+drop policy if exists profiles_select_self_or_admin on public.incubyte_profiles;
 create policy profiles_select_self_or_admin
-  on public.profiles for select to authenticated
+  on public.incubyte_profiles for select to authenticated
   using (id = auth.uid() or public.is_admin(auth.uid()));
 
-drop policy if exists profiles_update_self on public.profiles;
+drop policy if exists profiles_update_self on public.incubyte_profiles;
 create policy profiles_update_self
-  on public.profiles for update to authenticated
+  on public.incubyte_profiles for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
 -- No INSERT/DELETE policy: creation is via trigger, deletion via auth cascade.
 
@@ -575,10 +575,10 @@ create policy bookings_select_owner
 -- 8. Privileges (least privilege; service_role/backend bypasses RLS by design)
 -- -----------------------------------------------------------------------------
 
-revoke all on public.profiles from anon, authenticated;
-grant select on public.profiles to authenticated;
-revoke update on public.profiles from authenticated;
-grant update (full_name, updated_at) on public.profiles to authenticated;
+revoke all on public.incubyte_profiles from anon, authenticated;
+grant select on public.incubyte_profiles to authenticated;
+revoke update on public.incubyte_profiles from authenticated;
+grant update (full_name, updated_at) on public.incubyte_profiles to authenticated;
 
 revoke all on public.events from anon, authenticated;
 grant select on public.events to authenticated;

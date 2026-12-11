@@ -7,11 +7,11 @@ import { login, register } from './auth.service';
 
 const router = Router();
 
-// Session restore for the SPA. Role comes from public.profiles, never the client.
+// Session restore for the SPA. Role comes from public.incubyte_profiles, never the client.
 router.get('/me', requireAuth, async (req, res, next) => {
   try {
     const rows = await rest<Array<{ id: string; email: string; full_name: string; role: string }>>(
-      'profiles',
+      'incubyte_profiles',
       {
         jwt: req.accessToken!,
         params: { id: `eq.${encodeURIComponent(req.user!.id)}`, select: 'id,email,full_name,role', limit: '1' },

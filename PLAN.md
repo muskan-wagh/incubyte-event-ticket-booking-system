@@ -4,6 +4,13 @@
 > frontend, migrations applied to a live database, generated test report, or fabricated results exist
 > yet. Implementation starts **only after this plan is approved**.
 >
+> **Post-approval amendments (2026-12-11):** (1) the live Supabase project uses **ES256 JWKS**, so
+> JWT verification uses `jose` + JWKS instead of an HS256 secret; (2) only the anon key was supplied,
+> so the backend calls PostgREST with the caller's JWT and admin writes use `SECURITY DEFINER`
+> RPCs; (3) the project already contains an unrelated `public.profiles` table with a `bigint` id,
+> so our profile table is named **`public.incubyte_profiles`** everywhere (schema, seed, backend).
+> The original plan below is preserved; these three amendments are the only deviations.
+>
 > Source of truth: `/home/maahi/Downloads/Event Ticket Booking System Incubyte Assessment.pdf`
 > (4 pages, read in full via `pdftotext -layout` on 2026-12-11). Local paths are for reference only and
 > will not be committed. Repository inspected: fresh public repo

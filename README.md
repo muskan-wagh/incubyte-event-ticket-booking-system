@@ -44,13 +44,13 @@ Browser (React SPA :5173)
 Express API (:4000)
   ├─ helmet / cors / rate limit / express.json
   ├─ JWT verify (jose + Supabase JWKS) → sub
-  ├─ role lookup from public.profiles (DB is source of truth)
+  ├─ role lookup from public.incubyte_profiles (DB is source of truth)
   ├─ zod request validation + stable error mapper
   └─ services call Supabase REST (PostgREST) with the caller's JWT
        ↓
 Supabase PostgreSQL
   ├─ auth.users (Supabase Auth)
-  ├─ profiles / event_categories / events / bookings
+  ├─ incubyte_profiles / event_categories / events / bookings
   ├─ RPCs: book_tickets, cancel_booking, add_seats,
   │        admin_create_event, admin_update_event, admin_archive_event, is_admin
   ├─ RLS policies + role/updated_at triggers
@@ -73,15 +73,15 @@ Design decisions:
 | Table | Key columns / constraints |
 |---|---|
 | `event_categories` | `name` PK; seeded concert/conference/sports/theatre/other |
-| `profiles` | `id` PK/FK → `auth.users`; `email` UNIQUE; `role CHECK (user\|admin)` default `user`; role changes blocked for API clients |
+| `incubyte_profiles` | `id` UUID PK/FK → `auth.users`; `email` UNIQUE; `role CHECK (user\|admin)` default `user`; role changes blocked for API clients. Named with a prefix because this project already contains an unrelated `public.profiles` (bigint id) table. |
 | `events` | `id` UUID PK; `event_code` + generated `event_code_normalized` UNIQUE; `name`, `venue`, `category` FK, `starts_at`, `ticket_price >= 0`, `0 <= available_seats <= total_seats`, `archived_at`, timestamps |
-| `bookings` | `id` UUID PK; `user_id` FK → profiles; `event_id` FK → events; `tickets >= 1`; `unit_price` (snapshot); `total_price = unit_price * tickets` CHECK; `booked_at`; `status CHECK (confirmed\|cancelled)`; `cancelled_at` consistency CHECK |
+| `bookings` | `id` UUID PK; `user_id` FK → incubyte_profiles; `event_id` FK → events; `tickets >= 1`; `unit_price` (snapshot); `total_price = unit_price * tickets` CHECK; `booked_at`; `status CHECK (confirmed\|cancelled)`; `cancelled_at` consistency CHECK |
 
 Indexes: active events by `starts_at`, category, venue, price; GIN trigram indexes on `name`/`venue`;
 bookings by `(user_id, booked_at DESC)` and `event_id`.
 
 Triggers: `handle_new_user()` creates a profile with hard-coded role `user`;
-`prevent_role_self_assignment()` blocks role escalation; `set_updated_at()` on events/profiles.
+`prevent_role_self_assignment()` blocks role escalation; `set_updated_at()` on events/incubyte_profiles.
 
 Concurrency functions: `book_tickets`, `cancel_booking`, `add_seats` (row locks + full validation).
 Admin functions: `admin_create_event`, `admin_update_event`, `admin_archive_event`.

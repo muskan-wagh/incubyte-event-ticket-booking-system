@@ -15,7 +15,7 @@ function extractToken(req: Request): string {
 
 /**
  * Verify the Supabase-issued JWT (ES256 via JWKS) and load the authoritative
- * role from public.profiles. Client-supplied role claims are never trusted.
+ * role from public.incubyte_profiles. Client-supplied role claims are never trusted.
  */
 export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
@@ -35,7 +35,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     let role: 'user' | 'admin' = 'user';
     try {
       const rows = await rest<Array<{ role: string }>>(
-        'profiles',
+        'incubyte_profiles',
         { params: { id: `eq.${encodeURIComponent(userId)}`, select: 'role' }, jwt: token },
       );
       if (rows?.[0]?.role === 'admin') role = 'admin';
