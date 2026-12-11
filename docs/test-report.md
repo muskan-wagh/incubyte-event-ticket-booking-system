@@ -83,7 +83,14 @@ GET  /rest/v1/event_categories (anon key)        -> 200 (5 seeded categories)
 GET  /rest/v1/events (anon key)                  -> 401 (RLS correctly denies anon)
 ```
 
-## 6. Real failures found and fixed (chronological)
+## 6. Browser verification — PASS
+
+`cd frontend && npm run screenshots` captured 7 real screenshots at desktop and mobile widths while
+logged in as both demo users. `screenshots/console-errors.txt` contains
+`No console errors or page errors captured.` (an initial favicon 404 was fixed by adding
+`frontend/public/favicon.svg` and re-capturing).
+
+## 7. Real failures found and fixed (chronological)
 
 1. `parseOrThrow` inferred zod *input* rather than *output* types → `z.output<S>`.
 2. `searchSchema.pick()` invalid on a refined schema → extracted `paginationSchema`.

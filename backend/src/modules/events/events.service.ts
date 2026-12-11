@@ -50,7 +50,9 @@ export async function listEvents(
   limit = 12,
   includeAll = false,
 ): Promise<PageResult<EventDto>> {
-  const { data, total } = await restPage<any[]>(includeAll ? 'events' : 'event_listings', {
+  // The view already hides archived events. Admins see past events too, but
+  // archived events stay out of the dashboard (their history is still in the DB).
+  const { data, total } = await restPage<any[]>('event_listings', {
     jwt: token,
     params: {
       select: '*',

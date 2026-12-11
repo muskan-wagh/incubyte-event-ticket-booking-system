@@ -233,9 +233,19 @@ are applied to the Supabase project; its results will be recorded verbatim in th
 
 ## Screenshots
 
-Real UI screenshots are stored in [`screenshots/`](screenshots/) and embedded below once captured
-from the running app (register, login, events dashboard, booking modal, my bookings, admin,
-plus a mobile-width view).
+Real screenshots captured from the running app with Playwright (`cd frontend && npm run screenshots`):
+
+| Screenshot | Preview |
+|---|---|
+| Registration | ![Registration](screenshots/01-register.png) |
+| Login | ![Login](screenshots/02-login.png) |
+| Events dashboard | ![Events dashboard](screenshots/03-events-dashboard.png) |
+| Booking confirmation | ![Booking modal](screenshots/04-booking-modal.png) |
+| My Bookings | ![My Bookings](screenshots/05-my-bookings.png) |
+| Admin dashboard | ![Admin dashboard](screenshots/06-admin-dashboard.png) |
+| Mobile (375 px) | ![Mobile events](screenshots/07-mobile-events.png) |
+
+Browser console/page errors during capture: **0** (see `screenshots/console-errors.txt`).
 
 ## My AI Usage
 
