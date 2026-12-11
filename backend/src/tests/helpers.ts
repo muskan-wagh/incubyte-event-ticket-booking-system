@@ -12,13 +12,32 @@ export function uniqueCode(prefix = 'TST'): string {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`.slice(0, 32);
 }
 
+// Reuse a tiny pool of two users: enough to test ownership, but avoids
+// Supabase Auth signup rate limits when the suite is run repeatedly.
+const userPool: Array<{ token: string; email: string; id: string }> = [];
+let poolCursor = 0;
+
 export async function registerUser(): Promise<{ token: string; email: string; id: string }> {
+  if (userPool.length >= 2) {
+    const user = userPool[poolCursor % userPool.length];
+    poolCursor += 1;
+    return user;
+  }
+
   const email = `test-${Date.now()}-${Math.floor(Math.random() * 100000)}@example.test`;
   const password = 'TestPass123';
-  const response = await api().post('/api/auth/register').send({ email, password, full_name: 'Test User' });
-  expect(response.status).toBe(201);
-  expect(response.body.access_token).toBeTruthy();
-  return { token: response.body.access_token, email, id: response.body.user.id };
+  let response;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    response = await api().post('/api/auth/register').send({ email, password, full_name: 'Test User' });
+    if (response.status === 201) break;
+    // Auth providers may rate-limit signups; back off before retrying.
+    await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
+  }
+  expect(response?.status).toBe(201);
+  expect(response?.body.access_token).toBeTruthy();
+  const user = { token: response.body.access_token, email, id: response.body.user.id };
+  userPool.push(user);
+  return user;
 }
 
 export async function loginAsAdmin(): Promise<string> {

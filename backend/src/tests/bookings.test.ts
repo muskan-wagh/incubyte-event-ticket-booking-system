@@ -96,7 +96,10 @@ describe('Bookings API', () => {
     const mine = await api().get('/api/bookings/me').set('Authorization', `Bearer ${first.token}`);
     const ids = mine.body.data.map((item: any) => item.id);
     expect(ids).toContain(a.body.booking.id);
-    expect(ids).toHaveLength(1);
+    // Only the caller's booking for THIS event should appear; other users' are excluded.
+    const forThisEvent = mine.body.data.filter((item: any) => item.event_id === event.id);
+    expect(forThisEvent).toHaveLength(1);
+    expect(mine.body.data.every((item: any) => item.event_id !== event.id || item.id === a.body.booking.id)).toBe(true);
   });
 
   it('cancels an owner’s booking, marks it cancelled and restores seats', async () => {
