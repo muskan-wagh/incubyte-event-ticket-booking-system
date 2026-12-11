@@ -26,15 +26,14 @@ export async function registerUser(): Promise<{ token: string; email: string; id
 
   const email = `test-${Date.now()}-${Math.floor(Math.random() * 100000)}@example.test`;
   const password = 'TestPass123';
-  let response;
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    response = await api().post('/api/auth/register').send({ email, password, full_name: 'Test User' });
-    if (response.status === 201) break;
+  let response = await api().post('/api/auth/register').send({ email, password, full_name: 'Test User' });
+  for (let attempt = 0; attempt < 3 && response.status !== 201; attempt += 1) {
     // Auth providers may rate-limit signups; back off before retrying.
     await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
+    response = await api().post('/api/auth/register').send({ email, password, full_name: 'Test User' });
   }
-  expect(response?.status).toBe(201);
-  expect(response?.body.access_token).toBeTruthy();
+  expect(response.status).toBe(201);
+  expect(response.body.access_token).toBeTruthy();
   const user = { token: response.body.access_token, email, id: response.body.user.id };
   userPool.push(user);
   return user;

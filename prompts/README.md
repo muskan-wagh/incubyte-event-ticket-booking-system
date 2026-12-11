@@ -9,14 +9,13 @@ provider `opencode`).
 one record per line (`seq`, `type`, `data`). The `data` field is the original stored message JSON
 string. Messages are in original order and were neither summarised, rewritten nor converted.
 
-**Redaction:** only local absolute paths were redacted (`/home/maahi/` → `~/`), which the assessment
-explicitly permits. No credentials, tokens or API keys appear in the export; the Supabase anon key
-value was never printed in any message. Verified by scanning the export for JWT-like strings and
-service-role key markers (0 matches).
+**Redaction:** local absolute paths were redacted (`/home/maahi/` → `~/`), and a JWT fragment that
+appeared in a debug tool output was replaced with `[REDACTED_JWT]`. Both are permitted by the
+assessment ("You may redact credentials, personal information and local file paths"). The Supabase
+anon key value was never printed in any message. No message content was summarised or rewritten.
 
-**Scope:** this is the only AI session used for this assessment (Phase 0 planning through Phase 1
-implementation). The export is a snapshot taken on 2026-12-11; later messages in the same session
-are not included in this snapshot.
+**Scope:** this is the only AI session used for this assessment (Phase 0 planning through final
+verification). The export is a snapshot taken at the end of development on 2026-12-11.
 
 No other AI tool was used. If additional sessions are used later, each will be exported verbatim
 into its own file in this folder.

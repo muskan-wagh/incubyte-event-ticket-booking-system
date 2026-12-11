@@ -6,43 +6,43 @@ The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troub
 
  RUN  v2.1.9 /home/maahi/Desktop/incubyte-event-ticket-booking-system/backend
 
- ✓ src/tests/bookings.test.ts > Bookings API > books tickets, snapshots price, stores the record and reduces seats 4659ms
- ✓ src/tests/bookings.test.ts > Bookings API > keeps the original total price when the event price changes later 3990ms
- ✓ src/tests/bookings.test.ts > Bookings API > rejects zero ticket quantity with 400 and leaves seats unchanged 1554ms
- ✓ src/tests/bookings.test.ts > Bookings API > rejects negative ticket quantity with 400 and leaves seats unchanged 1614ms
- ✓ src/tests/bookings.test.ts > Bookings API > rejects fractional ticket quantity with 400 and leaves seats unchanged 1317ms
- ✓ src/tests/bookings.test.ts > Bookings API > rejects string ticket quantity with 400 and leaves seats unchanged 1245ms
- ✓ src/tests/bookings.test.ts > Bookings API > rejects missing ticket quantity with 400 and leaves seats unchanged 1229ms
- ✓ src/tests/bookings.test.ts > Bookings API > rejects bookings beyond available seats without changing inventory 1945ms
- ✓ src/tests/bookings.test.ts > Bookings API > refuses to book an event that has already started 1736ms
- ✓ src/tests/bookings.test.ts > Bookings API > returns only the caller’s bookings 2875ms
- ✓ src/tests/bookings.test.ts > Bookings API > cancels an owner’s booking, marks it cancelled and restores seats 3378ms
- ✓ src/tests/bookings.test.ts > Bookings API > does not let a non-owner cancel a booking 3983ms
- ✓ src/tests/bookings.test.ts > Bookings API > prevents cancelling the same booking twice and restores seats only once 3463ms
- ✓ src/tests/bookings.test.ts > Bookings API > does not allow cancellation after the event starts 2684ms
- ✓ src/tests/bookings.test.ts > Bookings API > requires authentication to book 432ms
- ✓ src/tests/events.test.ts > Events API > creates an event as admin with unique id, code and full details 933ms
- ✓ src/tests/events.test.ts > Events API > rejects duplicate event codes on create (exact and case-insensitive) 1679ms
- ✓ src/tests/events.test.ts > Events API > validates event fields with clear 400 errors 363ms
- ✓ src/tests/events.test.ts > Events API > lists only upcoming, non-archived events ordered by date 3815ms
- ✓ src/tests/events.test.ts > Events API > searches by name, venue, category, date range, price range and combinations 4394ms
- ✓ src/tests/events.test.ts > Events API > rejects invalid search ranges with 400 599ms
- ✓ src/tests/events.test.ts > Events API > updates an event and rejects a duplicate code on update 2389ms
- ✓ src/tests/events.test.ts > Events API > protects event update, delete and add-seats with admin authorization 1390ms
- ✓ src/tests/events.test.ts > Events API > adds seats for admins and rejects invalid seat counts 1844ms
- ✓ src/tests/events.test.ts > Events API > deletes an event as admin so it no longer appears in listings 2358ms
- ✓ src/tests/auth.test.ts > Authentication and JWT authorization > registers a user and returns a JWT with the user role 3990ms
- ✓ src/tests/auth.test.ts > Authentication and JWT authorization > never honours a client-supplied admin role during registration 948ms
+ ✓ src/tests/bookings.test.ts > Bookings API > books tickets, snapshots price, stores the record and reduces seats 13145ms
+ ✓ src/tests/bookings.test.ts > Bookings API > keeps the original total price when the event price changes later 9819ms
+ ✓ src/tests/bookings.test.ts > Bookings API > rejects zero ticket quantity with 400 and leaves seats unchanged 3998ms
+ ✓ src/tests/bookings.test.ts > Bookings API > rejects negative ticket quantity with 400 and leaves seats unchanged 3803ms
+ ✓ src/tests/bookings.test.ts > Bookings API > rejects fractional ticket quantity with 400 and leaves seats unchanged 2002ms
+ ✓ src/tests/bookings.test.ts > Bookings API > rejects string ticket quantity with 400 and leaves seats unchanged 2004ms
+ ✓ src/tests/bookings.test.ts > Bookings API > rejects missing ticket quantity with 400 and leaves seats unchanged 1455ms
+ ✓ src/tests/bookings.test.ts > Bookings API > rejects bookings beyond available seats without changing inventory 13543ms
+ ✓ src/tests/bookings.test.ts > Bookings API > refuses to book an event that has already started 8839ms
+ ✓ src/tests/bookings.test.ts > Bookings API > returns only the caller’s bookings 17058ms
+ ✓ src/tests/bookings.test.ts > Bookings API > cancels an owner’s booking, marks it cancelled and restores seats 9179ms
+ ✓ src/tests/bookings.test.ts > Bookings API > does not let a non-owner cancel a booking 4413ms
+ ✓ src/tests/bookings.test.ts > Bookings API > prevents cancelling the same booking twice and restores seats only once 5399ms
+ ✓ src/tests/bookings.test.ts > Bookings API > does not allow cancellation after the event starts 3316ms
+ ✓ src/tests/bookings.test.ts > Bookings API > requires authentication to book 2531ms
+ ✓ src/tests/events.test.ts > Events API > creates an event as admin with unique id, code and full details 1541ms
+ ✓ src/tests/events.test.ts > Events API > rejects duplicate event codes on create (exact and case-insensitive) 1741ms
+ ✓ src/tests/events.test.ts > Events API > validates event fields with clear 400 errors 312ms
+ ✓ src/tests/events.test.ts > Events API > lists only upcoming, non-archived events ordered by date 4106ms
+ ✓ src/tests/events.test.ts > Events API > searches by name, venue, category, date range, price range and combinations 4378ms
+ ✓ src/tests/events.test.ts > Events API > rejects invalid search ranges with 400 527ms
+ ✓ src/tests/events.test.ts > Events API > updates an event and rejects a duplicate code on update 2243ms
+ ✓ src/tests/events.test.ts > Events API > protects event update, delete and add-seats with admin authorization 1419ms
+ ✓ src/tests/events.test.ts > Events API > adds seats for admins and rejects invalid seat counts 1542ms
+ ✓ src/tests/events.test.ts > Events API > deletes an event as admin so it no longer appears in listings 2285ms
+ ✓ src/tests/auth.test.ts > Authentication and JWT authorization > registers a user and returns a JWT with the user role 923ms
+ ✓ src/tests/auth.test.ts > Authentication and JWT authorization > never honours a client-supplied admin role during registration 378ms
  ✓ src/tests/auth.test.ts > Authentication and JWT authorization > rejects an invalid email and a short password with 400
- ✓ src/tests/auth.test.ts > Authentication and JWT authorization > rejects duplicate email registration with 409 EMAIL_TAKEN 1246ms
- ✓ src/tests/auth.test.ts > Authentication and JWT authorization > logs in with valid credentials and rejects a wrong password 1239ms
+ ✓ src/tests/auth.test.ts > Authentication and JWT authorization > rejects duplicate email registration with 409 EMAIL_TAKEN 663ms
+ ✓ src/tests/auth.test.ts > Authentication and JWT authorization > logs in with valid credentials and rejects a wrong password 1094ms
  ✓ src/tests/auth.test.ts > Authentication and JWT authorization > rejects missing and malformed bearer tokens on protected routes
- ✓ src/tests/auth.test.ts > Authentication and JWT authorization > allows a valid JWT to read events and denies non-admins admin endpoints 8956ms
- ✓ src/tests/concurrency.test.ts > Concurrent booking safety > never oversells: 10 simultaneous bookings for 5 seats yield exactly 5 successes 21644ms
+ ✓ src/tests/auth.test.ts > Authentication and JWT authorization > allows a valid JWT to read events and denies non-admins admin endpoints 1489ms
+ ✓ src/tests/concurrency.test.ts > Concurrent booking safety > never oversells: 10 simultaneous bookings for 5 seats yield exactly 5 successes 3910ms
 
  Test Files  4 passed (4)
       Tests  33 passed (33)
-   Start at  18:50:34
-   Duration  123.95s (transform 500ms, setup 0ms, collect 2.63s, tests 118.67s, environment 2ms, prepare 753ms)
+   Start at  19:02:24
+   Duration  155.63s (transform 423ms, setup 0ms, collect 2.21s, tests 151.48s, environment 2ms, prepare 551ms)
 
 JSON report written to /home/maahi/Desktop/incubyte-event-ticket-booking-system/backend/coverage/test-results.json

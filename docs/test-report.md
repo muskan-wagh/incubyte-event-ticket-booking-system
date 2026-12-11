@@ -23,7 +23,7 @@ cd backend && npm run test:report
 
 Test Files  4 passed (4)
      Tests  33 passed (33)
-  Duration  123.95s
+  Duration  155.63s
 JSON report written to backend/coverage/test-results.json
 ```
 Raw verbose output: [`backend-test-output.txt`](backend-test-output.txt).
