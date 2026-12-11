@@ -1,0 +1,174 @@
+{
+  "info": {
+    "name": "Incubyte Event Ticket Booking System",
+    "description": "All required endpoints with example requests. Set baseUrl and token in Collection variables. Login first to populate token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "token", "value": "PASTE_JWT_HERE" },
+    { "key": "eventId", "value": "PASTE_EVENT_UUID_HERE" },
+    { "key": "bookingId", "value": "PASTE_BOOKING_UUID_HERE" },
+    { "key": "email", "value": "user@incubyte.test" },
+    { "key": "password", "value": "User@12345" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"newuser@example.test\",\"password\":\"StrongPass1\",\"full_name\":\"New User\"}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Login (save access_token to token variable)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Me (session restore)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Create event (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"event_code\":\"INC-SUMMIT-2027\",\"name\":\"Incubyte Tech Summit\",\"venue\":\"Mumbai Convention Centre\",\"category\":\"conference\",\"starts_at\":\"2027-01-15T10:00:00Z\",\"ticket_price\":1499,\"total_seats\":200}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/events", "host": ["{{baseUrl}}"], "path": ["api", "events"] }
+          }
+        },
+        {
+          "name": "List upcoming events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/events?page=1&limit=12", "host": ["{{baseUrl}}"], "path": ["api", "events"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "12" }] }
+          }
+        },
+        {
+          "name": "Search events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/search?name=summit&venue=mumbai&category=conference&minPrice=100&maxPrice=2000",
+              "host": ["{{baseUrl}}"], "path": ["api", "events", "search"],
+              "query": [
+                { "key": "name", "value": "summit" }, { "key": "venue", "value": "mumbai" },
+                { "key": "category", "value": "conference" }, { "key": "minPrice", "value": "100" },
+                { "key": "maxPrice", "value": "2000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update event (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"venue\":\"New Venue\",\"ticket_price\":1799}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["api", "events", "{{eventId}}"] }
+          }
+        },
+        {
+          "name": "Delete/archive event (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/events/{{eventId}}", "host": ["{{baseUrl}}"], "path": ["api", "events", "{{eventId}}"] }
+          }
+        },
+        {
+          "name": "Book tickets",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"tickets\":2}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/events/{{eventId}}/book", "host": ["{{baseUrl}}"], "path": ["api", "events", "{{eventId}}", "book"] }
+          }
+        },
+        {
+          "name": "Add seats (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"seats\":50}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/events/{{eventId}}/add-seats", "host": ["{{baseUrl}}"], "path": ["api", "events", "{{eventId}}", "add-seats"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "My bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/bookings/me", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "me"] }
+          }
+        },
+        {
+          "name": "Cancel booking (owner)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel", "host": ["{{baseUrl}}"], "path": ["api", "bookings", "{{bookingId}}", "cancel"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+      }
+    }
+  ]
+}
