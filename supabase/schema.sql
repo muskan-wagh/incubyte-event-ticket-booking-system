@@ -352,6 +352,143 @@ end $$;
 comment on function public.add_seats(uuid, uuid, integer) is
   'Admin-only seat increase under a row lock; increments total and available seats.';
 
+-- Admin event writes via RPC. This avoids granting client write privileges and
+-- works with only the Supabase anon key (no service-role key required).
+create or replace function public.admin_create_event(
+  p_admin_id     uuid,
+  p_event_code   text,
+  p_name         text,
+  p_venue        text,
+  p_category     text,
+  p_starts_at    timestamptz,
+  p_ticket_price numeric,
+  p_total_seats  integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_event public.events%rowtype;
+begin
+  if not public.is_admin(p_admin_id) then
+    raise exception 'ADMIN_REQUIRED' using errcode = '42501';
+  end if;
+  if p_total_seats is null or p_total_seats < 0 then
+    raise exception 'INVALID_SEAT_COUNT' using errcode = '22023';
+  end if;
+  if p_ticket_price is null or p_ticket_price < 0 then
+    raise exception 'INVALID_TICKET_PRICE' using errcode = '22023';
+  end if;
+
+  insert into public.events
+    (event_code, name, venue, category, starts_at,
+     ticket_price, total_seats, available_seats, created_by)
+  values
+    (btrim(p_event_code), btrim(p_name), btrim(p_venue), p_category, p_starts_at,
+     p_ticket_price, p_total_seats, p_total_seats, p_admin_id)
+  returning * into v_event;
+
+  -- A duplicate event_code raises 23505 on events_event_code_normalized_key.
+  return to_jsonb(v_event);
+end $$;
+
+create or replace function public.admin_update_event(
+  p_admin_id uuid,
+  p_event_id uuid,
+  p_patch    jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_event       public.events%rowtype;
+  v_sold        integer;
+  v_total       integer;
+  v_new_price   numeric;
+  v_new_starts  timestamptz;
+begin
+  if not public.is_admin(p_admin_id) then
+    raise exception 'ADMIN_REQUIRED' using errcode = '42501';
+  end if;
+
+  select * into v_event
+    from public.events
+   where id = p_event_id and archived_at is null
+   for update;
+
+  if not found then
+    raise exception 'EVENT_NOT_FOUND' using errcode = 'P0002';
+  end if;
+
+  v_sold  := v_event.total_seats - v_event.available_seats;
+  v_total := coalesce((p_patch ->> 'total_seats')::integer, v_event.total_seats);
+  if v_total is null or v_total < v_sold then
+    raise exception 'INVALID_SEAT_REDUCTION: cannot go below % sold seats', v_sold
+      using errcode = 'P0001';
+  end if;
+
+  v_new_price  := coalesce((p_patch ->> 'ticket_price')::numeric, v_event.ticket_price);
+  v_new_starts := coalesce((p_patch ->> 'starts_at')::timestamptz, v_event.starts_at);
+  if v_new_price is null or v_new_price < 0 then
+    raise exception 'INVALID_TICKET_PRICE' using errcode = '22023';
+  end if;
+  if v_new_starts is null then
+    raise exception 'INVALID_START_DATE' using errcode = '22023';
+  end if;
+
+  update public.events
+     set event_code      = coalesce(btrim(p_patch ->> 'event_code'), v_event.event_code),
+         name            = coalesce(btrim(p_patch ->> 'name'), v_event.name),
+         venue           = coalesce(btrim(p_patch ->> 'venue'), v_event.venue),
+         category        = coalesce(p_patch ->> 'category', v_event.category),
+         starts_at       = v_new_starts,
+         ticket_price    = v_new_price,
+         total_seats     = v_total,
+         available_seats = v_total - v_sold
+   where id = p_event_id
+   returning * into v_event;
+
+  return to_jsonb(v_event);
+end $$;
+
+create or replace function public.admin_archive_event(
+  p_admin_id uuid,
+  p_event_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_event public.events%rowtype;
+begin
+  if not public.is_admin(p_admin_id) then
+    raise exception 'ADMIN_REQUIRED' using errcode = '42501';
+  end if;
+
+  update public.events
+     set archived_at = now()
+   where id = p_event_id and archived_at is null
+   returning * into v_event;
+
+  if not found then
+    raise exception 'EVENT_NOT_FOUND' using errcode = 'P0002';
+  end if;
+  return to_jsonb(v_event);
+end $$;
+
+comment on function public.admin_create_event(uuid, text, text, text, text, timestamptz, numeric, integer) is
+  'Admin-only event creation with unique-code enforcement via the generated column.';
+comment on function public.admin_update_event(uuid, uuid, jsonb) is
+  'Admin-only partial event update under a row lock; protects sold-seat invariants.';
+comment on function public.admin_archive_event(uuid, uuid) is
+  'Admin-only soft delete; booking history is preserved.';
+
 -- -----------------------------------------------------------------------------
 -- 5. Triggers
 -- -----------------------------------------------------------------------------
@@ -465,6 +602,15 @@ grant execute on function public.add_seats(uuid, uuid, integer) to authenticated
 
 revoke all on function public.is_admin(uuid) from public, anon;
 grant execute on function public.is_admin(uuid) to authenticated, service_role;
+
+revoke all on function public.admin_create_event(uuid, text, text, text, text, timestamptz, numeric, integer) from public, anon;
+grant execute on function public.admin_create_event(uuid, text, text, text, text, timestamptz, numeric, integer) to authenticated, service_role;
+
+revoke all on function public.admin_update_event(uuid, uuid, jsonb) from public, anon;
+grant execute on function public.admin_update_event(uuid, uuid, jsonb) to authenticated, service_role;
+
+revoke all on function public.admin_archive_event(uuid, uuid) from public, anon;
+grant execute on function public.admin_archive_event(uuid, uuid) to authenticated, service_role;
 
 -- =============================================================================
 -- END OF SCHEMA

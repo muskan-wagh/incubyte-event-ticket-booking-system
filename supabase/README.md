@@ -90,6 +90,23 @@ select public.add_seats(
   '00000000-0000-0000-0000-000000000001'::uuid,
   50
 );
+
+-- Admin CRUD via RPC (no service-role key needed; the function checks the role)
+select public.admin_create_event(
+  '00000000-0000-0000-0000-000000000001'::uuid, 'NEW-CODE-2026', 'New Event',
+  'City Hall', 'conference', now() + interval '20 days', 500.00, 60
+);
+
+select public.admin_update_event(
+  '00000000-0000-0000-0000-000000000001'::uuid,
+  '10000000-0000-0000-0000-000000000001'::uuid,
+  '{"venue":"New Venue","ticket_price":1799.00,"total_seats":250}'::jsonb
+);
+
+select public.admin_archive_event(
+  '00000000-0000-0000-0000-000000000001'::uuid,
+  '10000000-0000-0000-0000-000000000002'::uuid
+);
 ```
 
 Expected failures (used by the RED tests): `INVALID_TICKET_COUNT`, `INSUFFICIENT_SEATS`,
