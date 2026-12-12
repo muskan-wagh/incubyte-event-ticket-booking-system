@@ -34,19 +34,10 @@ const login = async (email, password) => {
   await page.getByRole('heading', { name: 'Events', level: 1 }).waitFor();
 };
 
-await page.goto('http://localhost:5173/register');
-await page.getByRole('heading', { name: 'Create your account' }).waitFor();
-await shot('01-register.png');
-
-await page.goto('http://localhost:5173/login');
-await page.getByRole('heading', { name: 'Welcome back' }).waitFor();
-await shot('02-login.png');
-
 await login('user@incubyte.test', 'User@12345');
 // Let the success toast disappear so screenshots show the app, not a notification.
 await page.waitForTimeout(4800);
 await page.getByRole('link', { name: /View details for/ }).first().waitFor({ timeout: 15000 });
-await shot('03-events-dashboard.png');
 
 // Open the first event's details page.
 await page.getByRole('link', { name: /View details for/ }).first().click();

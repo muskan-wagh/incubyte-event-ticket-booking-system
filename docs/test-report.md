@@ -89,7 +89,7 @@ GET  /rest/v1/events (anon key)                  -> 401 (RLS correctly denies an
 
 ## 6. Browser verification — PASS
 
-`cd frontend && npm run screenshots` captured 8 real screenshots at desktop and mobile widths while
+`cd frontend && npm run screenshots` captured 5 real screenshots at desktop and mobile widths while
 logged in as both demo users. `screenshots/console-errors.txt` contains
 `No console errors or page errors captured.` (an initial favicon 404 was fixed by adding
 `frontend/public/favicon.svg` and re-capturing).

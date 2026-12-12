@@ -239,9 +239,6 @@ Real screenshots captured from the running app with Playwright (`cd frontend && 
 
 | Screenshot | Preview |
 |---|---|
-| Registration | ![Registration](screenshots/01-register.png) |
-| Login | ![Login](screenshots/02-login.png) |
-| Events | ![Events](screenshots/03-events-dashboard.png) |
 | Event details | ![Event details](screenshots/04-event-details.png) |
 | Booking confirmation | ![Booking modal](screenshots/05-booking-modal.png) |
 | My bookings | ![My bookings](screenshots/06-my-bookings.png) |
