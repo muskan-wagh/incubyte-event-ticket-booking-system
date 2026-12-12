@@ -80,6 +80,27 @@ describe('Events API', () => {
     expect([...times].sort((a, b) => a - b)).toEqual(times);
   });
 
+  it('returns a single event by id for the details page and 404 for unknown ids', async () => {
+    const event = await createEvent(adminToken, { name: 'Detail Page Event', venue: 'Detail Hall' });
+
+    const response = await api().get(`/api/events/${event.id}`).set('Authorization', `Bearer ${userToken}`);
+    expect(response.status).toBe(200);
+    expect(response.body.id).toBe(event.id);
+    expect(response.body.name).toBe('Detail Page Event');
+    expect(response.body.venue).toBe('Detail Hall');
+    expect(response.body.available_seats).toBe(event.available_seats);
+    expect(response.body.is_sold_out).toBe(false);
+    expect(response.body.has_started).toBe(false);
+
+    const missing = await api().get('/api/events/00000000-0000-0000-0000-000000000000')
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(missing.status).toBe(404);
+    expect(missing.body.error.code).toBe('NOT_FOUND');
+
+    const anonymous = await api().get(`/api/events/${event.id}`);
+    expect(anonymous.status).toBe(401);
+  });
+
   it('searches by name, venue, category, date range, price range and combinations', async () => {
     const target = await createEvent(adminToken, {
       event_code: uniqueCode('SRCH'), name: 'Unique Searchable Summit',

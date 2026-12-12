@@ -4,10 +4,11 @@ A complete full-stack event ticket booking application built for the Incubyte SD
 React + TypeScript + Tailwind SPA, Node.js + TypeScript + Express REST API, Supabase PostgreSQL,
 Supabase Auth JWT, and a TDD-driven backend with concurrency-safe inventory operations.
 
-> **Status note:** the backend integration test suite requires the SQL schema to be applied to your
-> Supabase project first (see [Database setup](#database-setup)). Frontend component tests and the
-> production build have been executed successfully; see [Test report](#test-report) for the actual
-> output. Nothing in this document claims an unexecuted test passed.
+> **Status note:** the backend integration test suite runs against a real Supabase project, so the
+> SQL schema must be applied first (see [Database setup](#database-setup)). All suites, both
+> typechecks and the production build have been executed successfully; see
+> [Test report](#test-report) for the actual output. Nothing in this document claims an unexecuted
+> test passed.
 
 ---
 
@@ -17,6 +18,7 @@ Supabase Auth JWT, and a TDD-driven backend with concurrency-safe inventory oper
 - Role-based access: `user` and `admin`; roles come from the database, never from the client.
 - Browse upcoming events, search/filter by name, venue, category, date range and price range.
 - Event cards with unique event code, name, venue, category, date/time, price and live seat counts.
+- Clickable event cards that open a dedicated event details page (full event info, availability and booking).
 - Ticket quantity selection with disabled Book buttons for sold-out or already-started events.
 - Atomic booking: price snapshot, inventory decrement, and clear 409 errors when seats run out.
 - My Bookings with owner-only cancellation, status changes and seat restoration.
@@ -104,12 +106,13 @@ for ready-to-run requests.
 | 3 | `GET /api/auth/me` | JWT | Restore session (extra helper) |
 | 4 | `POST /api/events` | admin | Create event |
 | 5 | `GET /api/events` | JWT | Upcoming events (`?page=1&limit=12`, `?all=true` for admin) |
+| 5b | `GET /api/events/:id` | JWT | Single event details (extra helper for the details page) |
 | 6 | `GET /api/events/search` | JWT | Search/filter events |
 | 7 | `PUT /api/events/:id` | admin | Update event |
 | 8 | `DELETE /api/events/:id` | admin | Archive event |
 | 9 | `POST /api/events/:id/book` | JWT | Book tickets |
 | 10 | `POST /api/events/:id/add-seats` | admin | Add seats |
-| 11 | `GET /api/bookings/me` | JWT | Caller's bookings |
+| 11 | `GET /api/bookings/me` | JWT | Caller's active bookings (`?include_cancelled=true` for history) |
 | 12 | `POST /api/bookings/:id/cancel` | owner | Cancel booking |
 
 ### Examples
@@ -226,10 +229,9 @@ cancellation/seat restoration, duplicate cancellation and 10 concurrent bookings
 ## Test report
 
 See [`docs/test-report.md`](docs/test-report.md) for the **actual executed** command output.
-Currently verified: backend `tsc --noEmit` clean; frontend typecheck clean; frontend component
-suite **6/6 passing**; frontend production build successful. The backend integration suite is
-written and committed but can only be executed after `supabase/schema.sql` and `supabase/seed.sql`
-are applied to the Supabase project; its results will be recorded verbatim in the report once run.
+Currently verified: backend `tsc --noEmit` clean; frontend typecheck clean; backend integration
+suite **34/34 passing** against the live Supabase project; frontend component suite **11/11
+passing**; frontend production build successful.
 
 ## Screenshots
 
@@ -239,11 +241,12 @@ Real screenshots captured from the running app with Playwright (`cd frontend && 
 |---|---|
 | Registration | ![Registration](screenshots/01-register.png) |
 | Login | ![Login](screenshots/02-login.png) |
-| Events dashboard | ![Events dashboard](screenshots/03-events-dashboard.png) |
-| Booking confirmation | ![Booking modal](screenshots/04-booking-modal.png) |
-| My Bookings | ![My Bookings](screenshots/05-my-bookings.png) |
-| Admin dashboard | ![Admin dashboard](screenshots/06-admin-dashboard.png) |
-| Mobile (375 px) | ![Mobile events](screenshots/07-mobile-events.png) |
+| Events | ![Events](screenshots/03-events-dashboard.png) |
+| Event details | ![Event details](screenshots/04-event-details.png) |
+| Booking confirmation | ![Booking modal](screenshots/05-booking-modal.png) |
+| My bookings | ![My bookings](screenshots/06-my-bookings.png) |
+| Admin | ![Admin dashboard](screenshots/07-admin-dashboard.png) |
+| Mobile (375 px) | ![Mobile events](screenshots/08-mobile-events.png) |
 
 Browser console/page errors during capture: **0** (see `screenshots/console-errors.txt`).
 
@@ -259,8 +262,11 @@ issues; drafting this README, the Postman collection and Git commit messages.
 
 **How AI was used.** Iterative prompts: each feature was specified, generated, type-checked and
 reviewed; every test command was actually executed and failures were fixed before claiming a pass.
-No code was copied from other repositories or from previous Incubyte assessments. All AI-assisted
-commits carry `Co-authored-by: OpenCode <AI@users.noreply.github.com>`.
+No code was copied from other repositories or from previous Incubyte assessments. The early commits
+contain the sample `Co-authored-by` trailer from the assessment brief; its `users.noreply.github.com`
+address is a generic placeholder, not a real GitHub account, so no new commit will carry a co-author
+trailer. AI assistance is documented in this section and in the complete, verbatim history under
+`prompts/`; every commit remains authored solely by me.
 
 **Reflection.** AI dramatically accelerated boilerplate and surfaced important edge cases (row
 locks, price snapshots, RLS grants, JWKS algorithm). It also introduced mistakes — an ES256/RS256
@@ -282,7 +288,7 @@ Complete, unedited AI conversation history is preserved in [`prompts/`](prompts/
 | Concurrency safety | `concurrency.test.ts` (10 parallel bookings / 5 seats) |
 | React SPA + all pages | `frontend/src/pages/`, `components.test.tsx` |
 | TDD Red-Green-Refactor history | `git log`: RED test commit → GREEN implementation commits |
-| Frequent commits + AI trailers | `git log --format='%h %s%n%b'` |
+| Frequent commits + documented AI usage | `git log --format='%h %s%n%b'`, "My AI Usage" above, `prompts/` |
 | Tests actually executed | `docs/test-report.md` |
 | README + My AI Usage | this file |
 | Complete prompt history | `prompts/` |

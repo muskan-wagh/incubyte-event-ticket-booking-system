@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { CalendarDays, LayoutDashboard, LogOut, Menu, Ticket, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+  `rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+    isActive ? 'bg-neutral-100 text-ink' : 'text-ink-faint hover:bg-neutral-50 hover:text-ink'
   }`;
 
 export function Navbar() {
@@ -16,69 +16,59 @@ export function Navbar() {
   const signOut = () => { logout(); setOpen(false); navigate('/login'); };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Main navigation">
-        <Link to="/events" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md shadow-brand-600/30">
-            <Ticket className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="text-base font-extrabold tracking-tight text-slate-900">Incubyte<span className="text-brand-600">Events</span></span>
+    <header className="sticky top-0 z-30 border-b border-line bg-white">
+      <nav className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6" aria-label="Main navigation">
+        <Link to="/events" className="flex items-baseline gap-1.5" onClick={() => setOpen(false)}>
+          <span className="text-[15px] font-semibold tracking-tight text-ink">Incubyte</span>
+          <span className="text-[13px] font-medium text-ink-ghost">Events</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
           <NavLink to="/events" className={linkClass}>Events</NavLink>
-          {user && <NavLink to="/bookings" className={linkClass}>My Bookings</NavLink>}
+          {user && <NavLink to="/bookings" className={linkClass}>My bookings</NavLink>}
           {user?.role === 'admin' && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           {user ? (
             <>
-              <span className="text-sm text-slate-500">{user.full_name || user.email}</span>
-              <button type="button" onClick={signOut} className="btn-secondary">
-                <LogOut className="h-4 w-4" aria-hidden="true" /> Log out
+              <span className="max-w-[180px] truncate text-[13px] text-ink-faint">{user.full_name || user.email}</span>
+              <button type="button" onClick={signOut} className="btn-secondary !px-2.5 !py-1.5 text-[13px]">
+                Log out
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="btn-secondary">Log in</Link>
-              <Link to="/register" className="btn-primary">Get started</Link>
+              <Link to="/login" className="btn-ghost !px-2.5 !py-1.5 text-[13px]">Log in</Link>
+              <Link to="/register" className="btn-primary !px-2.5 !py-1.5 text-[13px]">Sign up</Link>
             </>
           )}
         </div>
 
-        <button type="button" className="rounded-lg p-2 text-slate-600 md:hidden"
+        <button type="button" className="rounded-md p-1.5 text-ink-muted hover:bg-neutral-100 md:hidden"
           aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}
           onClick={() => setOpen((value) => !value)}>
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-slate-100 bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-line bg-white px-4 py-3 md:hidden">
           <div className="flex flex-col gap-1">
-            <NavLink to="/events" className={linkClass} onClick={() => setOpen(false)}>
-              <span className="flex items-center gap-2"><CalendarDays className="h-4 w-4" />Events</span>
-            </NavLink>
+            <NavLink to="/events" className={linkClass} onClick={() => setOpen(false)}>Events</NavLink>
             {user && (
-              <NavLink to="/bookings" className={linkClass} onClick={() => setOpen(false)}>
-                <span className="flex items-center gap-2"><Ticket className="h-4 w-4" />My Bookings</span>
-              </NavLink>
+              <NavLink to="/bookings" className={linkClass} onClick={() => setOpen(false)}>My bookings</NavLink>
             )}
             {user?.role === 'admin' && (
-              <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>
-                <span className="flex items-center gap-2"><LayoutDashboard className="h-4 w-4" />Admin</span>
-              </NavLink>
+              <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>Admin</NavLink>
             )}
-            <div className="mt-2 border-t border-slate-100 pt-3">
+            <div className="mt-2 border-t border-line pt-3">
               {user ? (
-                <button type="button" onClick={signOut} className="btn-secondary w-full">
-                  <LogOut className="h-4 w-4" />Log out
-                </button>
+                <button type="button" onClick={signOut} className="btn-secondary w-full">Log out</button>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <Link to="/login" className="btn-secondary" onClick={() => setOpen(false)}>Log in</Link>
-                  <Link to="/register" className="btn-primary" onClick={() => setOpen(false)}>Register</Link>
+                  <Link to="/register" className="btn-primary" onClick={() => setOpen(false)}>Sign up</Link>
                 </div>
               )}
             </div>

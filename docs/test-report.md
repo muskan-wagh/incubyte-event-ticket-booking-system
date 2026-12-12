@@ -10,25 +10,25 @@ executed evidence.
 - Backend: Vitest 2.1.9 + Supertest, real Supabase PostgreSQL via PostgREST
 - Frontend: Vitest 2.1.9 + React Testing Library + jsdom
 
-## 1. Backend integration suite — PASS (33/33)
+## 1. Backend integration suite — PASS (34/34)
 
 ```bash
 cd backend && npm run test:report
 ```
 ```
 ✓ src/tests/bookings.test.ts (15 tests)
-✓ src/tests/events.test.ts (10 tests)
+✓ src/tests/events.test.ts (11 tests)
 ✓ src/tests/auth.test.ts (7 tests)
 ✓ src/tests/concurrency.test.ts (1 test)
 
 Test Files  4 passed (4)
-     Tests  33 passed (33)
-  Duration  155.63s
+     Tests  34 passed (34)
+  Duration  109.95s
 JSON report written to backend/coverage/test-results.json
 ```
 Raw verbose output: [`backend-test-output.txt`](backend-test-output.txt).
 JSON report: [`backend-test-results.json`](backend-test-results.json)
-(`numTotalTests: 33, numPassedTests: 33, numFailedTests: 0, success: true`).
+(`numTotalTests: 34, numPassedTests: 34, numFailedTests: 0, success: true`).
 
 Covered: registration/login, duplicate email, forced `user` role, JWT/malformed tokens, admin RBAC,
 event create/update/archive, duplicate codes (exact + case-insensitive), search filters, invalid
@@ -46,17 +46,21 @@ cd backend && npm run typecheck
 ```
 Exit code 0, no diagnostics. Raw output: [`backend-typecheck.txt`](backend-typecheck.txt).
 
-## 3. Frontend component tests — PASS (6/6)
+## 3. Frontend component tests — PASS (11/11)
 
 ```bash
-cd frontend && npm test -- --run
+cd frontend && npm test
 ```
 ```
-✓ src/tests/components.test.tsx (6 tests)
+✓ src/tests/components.test.tsx (11 tests)
  Test Files  1 passed (1)
-      Tests  6 passed (6)
+      Tests  11 passed (11)
 ```
 Raw output: [`frontend-test-output.txt`](frontend-test-output.txt).
+
+Covered: sold-out/started event booking guards, ticket quantity clamping, per-event card
+navigation to the correct details route, event details rendering and booking modal,
+registration validation, booking cancellation visibility/removal, and the admin dashboard.
 
 ## 4. Frontend production build — PASS
 
@@ -64,11 +68,11 @@ Raw output: [`frontend-test-output.txt`](frontend-test-output.txt).
 cd frontend && npm run build
 ```
 ```
-✓ 1603 modules transformed.
-dist/index.html                   0.82 kB │ gzip:  0.43 kB
-dist/assets/index-DTONp1eN.css   25.25 kB │ gzip:  5.10 kB
-dist/assets/index-DYSH8leU.js   215.22 kB │ gzip: 65.94 kB
-✓ built in 7.66s
+✓ 1605 modules transformed.
+dist/index.html                   0.88 kB │ gzip:  0.46 kB
+dist/assets/index-j7PRg1kF.css   23.37 kB │ gzip:  4.82 kB
+dist/assets/index-Dcnq3Sa8.js   223.36 kB │ gzip: 67.23 kB
+✓ built in 8.19s
 ```
 
 ## 5. Live API smoke test (real Supabase) — PASS
@@ -85,10 +89,15 @@ GET  /rest/v1/events (anon key)                  -> 401 (RLS correctly denies an
 
 ## 6. Browser verification — PASS
 
-`cd frontend && npm run screenshots` captured 7 real screenshots at desktop and mobile widths while
+`cd frontend && npm run screenshots` captured 8 real screenshots at desktop and mobile widths while
 logged in as both demo users. `screenshots/console-errors.txt` contains
 `No console errors or page errors captured.` (an initial favicon 404 was fixed by adding
 `frontend/public/favicon.svg` and re-capturing).
+
+A separate Playwright pass additionally clicked every event card, asserted that each opened the
+matching event id and heading, checked back navigation (including on direct deep-link loads),
+opened the booking modal, verified the bookings/admin pages and checked there is no horizontal
+overflow at 375 px. Result: all checks OK, 0 console/page errors.
 
 ## 7. Real failures found and fixed (chronological)
 
@@ -102,3 +111,9 @@ logged in as both demo users. `screenshots/console-errors.txt` contains
    so cancel URLs used `undefined` → service now reads the persisted booking row.
 7. Second backend run: 5 failures — Supabase Auth rate-limited repeated signups in the test
    helper → helper now reuses a two-user pool with backoff; third run 33/33 green.
+8. Post-review bug: cancelled bookings stayed in My bookings because `GET /api/bookings/me`
+   returned every row → the endpoint now returns active bookings by default
+   (`?include_cancelled=true` for history) and the UI removes a cancelled row immediately.
+   Event cards also had no click handler and there was no details route → added
+   `GET /api/events/:id`, the `/events/:id` page and clickable cards; re-verified 34/34 backend
+   and 11/11 frontend tests.

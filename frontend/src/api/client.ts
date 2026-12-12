@@ -72,6 +72,9 @@ export const api = {
   listEvents: (token: string, page = 1, limit = 12, all = false) =>
     request<Paged<EventItem>>(`/api/events${query({ page, limit, all: all ? 'true' : undefined })}`, { token }),
 
+  getEvent: (token: string, id: string) =>
+    request<EventItem>(`/api/events/${encodeURIComponent(id)}`, { token }),
+
   searchEvents: (token: string, params: SearchParams) =>
     request<Paged<EventItem>>(`/api/events/search${query(params)}`, { token }),
 
@@ -92,8 +95,11 @@ export const api = {
       `/api/events/${id}/book`, { method: 'POST', body: { tickets }, token },
     ),
 
-  myBookings: (token: string) =>
-    request<{ data: Booking[] }>('/api/bookings/me', { token }),
+  myBookings: (token: string, includeCancelled = false) =>
+    request<{ data: Booking[] }>(
+      `/api/bookings/me${query({ include_cancelled: includeCancelled ? 'true' : undefined })}`,
+      { token },
+    ),
 
   cancelBooking: (token: string, id: string) =>
     request<{ booking: Booking; restored_tickets: number }>(

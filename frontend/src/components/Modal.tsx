@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 export function Modal({
@@ -10,25 +10,34 @@ export function Modal({
   children: ReactNode;
   size?: 'md' | 'lg';
 }) {
+  const titleId = useId();
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-6"
-      role="dialog" aria-modal="true" aria-label={title}
-      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className={`max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-2xl ${size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}>
+    <div
+      className="fixed inset-0 z-40 flex animate-fade-in items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6"
+      role="dialog" aria-modal="true" aria-labelledby={titleId}
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div className={`max-h-[90vh] w-full overflow-y-auto rounded-t-xl border border-line bg-white p-6 shadow-pop sm:rounded-lg ${size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md'}`}>
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-            {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+            <h2 id={titleId} className="text-base font-semibold tracking-tight text-ink">{title}</h2>
+            {description && <p className="mt-1 text-[13px] leading-5 text-ink-faint">{description}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-            <X className="h-5 w-5" />
+            className="-mr-1 -mt-1 rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-neutral-100 hover:text-ink">
+            <X className="h-4 w-4" />
           </button>
         </div>
         {children}

@@ -14,6 +14,7 @@ import {
   archiveEvent,
   bookEvent,
   createEvent,
+  getEvent,
   listEvents,
   searchEvents,
   updateEvent,
@@ -37,6 +38,14 @@ router.get('/', requireAuth, async (req, res, next) => {
     res.status(200).json(await listEvents(
       req.accessToken!, page, limit, req.query.all === 'true' && req.user?.role === 'admin',
     ));
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/:id', requireAuth, async (req, res, next) => {
+  try {
+    res.status(200).json(await getEvent(req.accessToken!, req.params.id));
   } catch (error) {
     next(error);
   }

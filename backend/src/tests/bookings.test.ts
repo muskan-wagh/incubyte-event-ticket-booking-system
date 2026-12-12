@@ -115,11 +115,17 @@ describe('Bookings API', () => {
     expect(cancelled.body.booking.status).toBe('cancelled');
     expect(cancelled.body.restored_tickets).toBe(4);
 
-    const mine = await api().get('/api/bookings/me').set('Authorization', `Bearer ${token}`);
-    const record = mine.body.data.find((item: any) => item.id === booked.body.booking.id);
+    // Cancelled bookings disappear from the active list…
+    const active = await api().get('/api/bookings/me').set('Authorization', `Bearer ${token}`);
+    expect(active.body.data.find((item: any) => item.id === booked.body.booking.id)).toBeUndefined();
+
+    // …but are still available as history when explicitly requested.
+    const history = await api().get('/api/bookings/me?include_cancelled=true')
+      .set('Authorization', `Bearer ${token}`);
+    const record = history.body.data.find((item: any) => item.id === booked.body.booking.id);
     expect(record.status).toBe('cancelled');
     expect(record.can_cancel).toBe(false);
-    expect(mine.body.data.find((item: any) => item.id === booked.body.booking.id).cancelled_at).toBeTruthy();
+    expect(record.cancelled_at).toBeTruthy();
 
     const listing = await api().get('/api/events/search?name=' + encodeURIComponent(event.name))
       .set('Authorization', `Bearer ${adminToken}`);

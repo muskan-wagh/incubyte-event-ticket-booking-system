@@ -10,11 +10,11 @@ export function QuantitySelector({
 }) {
   const clamp = (next: number) => Math.max(1, Math.min(max, next));
   return (
-    <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1" aria-label="Ticket quantity">
-      <button type="button" className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+    <div className="inline-flex items-center rounded-md border border-line bg-white" aria-label="Ticket quantity">
+      <button type="button" className="rounded-l-md p-1.5 text-ink-muted transition-colors hover:bg-neutral-50 hover:text-ink disabled:opacity-40"
         aria-label="Decrease ticket quantity" disabled={disabled || value <= 1}
         onClick={() => onChange(clamp(value - 1))}>
-        <Minus className="h-4 w-4" />
+        <Minus className="h-3.5 w-3.5" />
       </button>
       <input
         type="number" min={1} max={max} value={value}
@@ -24,12 +24,12 @@ export function QuantitySelector({
           if (Number.isFinite(parsed)) onChange(clamp(Math.floor(parsed)));
         }}
         disabled={disabled}
-        className="w-12 border-0 bg-transparent text-center text-sm font-bold text-slate-900 focus:ring-0"
+        className="w-9 border-0 bg-transparent p-0 text-center text-[13px] font-medium text-ink focus:ring-0"
       />
-      <button type="button" className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+      <button type="button" className="rounded-r-md p-1.5 text-ink-muted transition-colors hover:bg-neutral-50 hover:text-ink disabled:opacity-40"
         aria-label="Increase ticket quantity" disabled={disabled || value >= max}
         onClick={() => onChange(clamp(value + 1))}>
-        <Plus className="h-4 w-4" />
+        <Plus className="h-3.5 w-3.5" />
       </button>
     </div>
   );

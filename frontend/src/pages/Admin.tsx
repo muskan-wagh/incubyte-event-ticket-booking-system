@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Modal } from '../components/Modal';
 import { TextField, SelectField } from '../components/FormField';
 import { Spinner } from '../components/Spinner';
+import { PageHeader } from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { dateTime, money } from '../lib/format';
@@ -59,8 +60,8 @@ function EventForm({
   return (
     <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
       {serverError && (
-        <div role="alert" className="flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 sm:col-span-2">
-          <AlertCircle className="h-4 w-4" />{serverError}
+        <div role="alert" className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-[13px] text-red-700 sm:col-span-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />{serverError}
         </div>
       )}
       <TextField label="Event code" value={form.event_code} error={errors.event_code}
@@ -80,7 +81,7 @@ function EventForm({
         error={errors.ticket_price} onChange={(event) => set('ticket_price', Number(event.target.value))} />
       <TextField label="Total seats" type="number" min="0" step="1" value={form.total_seats}
         error={errors.total_seats} onChange={(event) => set('total_seats', Number(event.target.value))} />
-      <div className="flex items-end gap-3 sm:col-span-2">
+      <div className="flex items-end gap-2 sm:col-span-2">
         <button type="button" className="btn-secondary flex-1" onClick={onClose}>Cancel</button>
         <button type="submit" className="btn-primary flex-1" disabled={busy}>
           {busy ? 'Saving…' : submitLabel}
@@ -176,22 +177,20 @@ export function Admin() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-brand-600">Administration</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Event dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">Create, edit, remove events and manage inventory.</p>
-        </div>
-        <button type="button" className="btn-primary" onClick={() => open('create')}>
-          <Plus className="h-4 w-4" /> Add event
-        </button>
-      </div>
+    <main className="page-container py-8 sm:py-10">
+      <PageHeader
+        title="Admin"
+        description="Create, edit and archive events, and manage inventory."
+        actions={<button type="button" className="btn-primary" onClick={() => open('create')}>
+          <Plus className="h-4 w-4" aria-hidden="true" /> Add event
+        </button>}
+      />
 
       {error && (
-        <div role="alert" className="mb-6 flex items-center gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
-          <AlertCircle className="h-4 w-4" /><span className="flex-1">{error}</span>
-          <button className="font-semibold underline" onClick={() => void load()}>Retry</button>
+        <div role="alert" className="mb-6 flex items-center gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="flex-1">{error}</span>
+          <button className="font-medium underline underline-offset-2" onClick={() => void load()}>Retry</button>
         </div>
       )}
 
@@ -199,38 +198,40 @@ export function Admin() {
         <EmptyState title="No events yet" description="Create the first event to get things going."
           action={<button className="btn-primary" onClick={() => open('create')}><Plus className="h-4 w-4" />Add event</button>} />
       ) : (
-        <div className="card overflow-hidden">
+        <div className="overflow-hidden rounded-lg border border-line bg-white">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <table className="w-full min-w-[720px] text-left text-[13px]">
+              <thead className="border-b border-line bg-neutral-50 text-[11px] uppercase tracking-wide text-ink-ghost">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Event</th>
-                  <th className="px-5 py-3 font-semibold">Date</th>
-                  <th className="px-5 py-3 font-semibold">Price</th>
-                  <th className="px-5 py-3 font-semibold">Seats</th>
-                  <th className="px-5 py-3 font-semibold text-right">Actions</th>
+                  <th className="px-4 py-2.5 font-medium">Event</th>
+                  <th className="px-4 py-2.5 font-medium">Date</th>
+                  <th className="px-4 py-2.5 font-medium">Price</th>
+                  <th className="px-4 py-2.5 font-medium">Seats</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {events.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-slate-900">{event.name}</p>
-                      <p className="font-mono text-xs text-slate-400">{event.event_code} · {event.venue}</p>
+                  <tr key={event.id} className="transition-colors hover:bg-neutral-50/60">
+                    <td className="px-4 py-3.5">
+                      <p className="font-medium text-ink">{event.name}</p>
+                      <p className="mono mt-0.5 text-ink-ghost">{event.event_code} · {event.venue}</p>
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{dateTime(event.starts_at)}</td>
-                    <td className="px-5 py-4 text-slate-600">{money(event.ticket_price)}</td>
-                    <td className="px-5 py-4">
-                      <span className="badge bg-brand-50 text-brand-700">{event.available_seats}/{event.total_seats}</span>
+                    <td className="px-4 py-3.5 text-ink-muted">{dateTime(event.starts_at)}</td>
+                    <td className="px-4 py-3.5 text-ink-muted">{money(event.ticket_price)}</td>
+                    <td className="px-4 py-3.5">
+                      <span className="inline-flex items-center rounded border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                        {event.available_seats}/{event.total_seats}
+                      </span>
                     </td>
-                    <td className="px-5 py-4">
-                      <div className="flex justify-end gap-2">
-                        <button type="button" className="btn-secondary !px-2.5 !py-1.5" aria-label={`Add seats to ${event.name}`}
-                          onClick={() => open('seats', event)}><Users className="h-4 w-4" /></button>
-                        <button type="button" className="btn-secondary !px-2.5 !py-1.5" aria-label={`Edit ${event.name}`}
-                          onClick={() => open('edit', event)}><Pencil className="h-4 w-4" /></button>
-                        <button type="button" className="btn-danger !px-2.5 !py-1.5" aria-label={`Delete ${event.name}`}
-                          onClick={() => open('delete', event)}><Trash2 className="h-4 w-4" /></button>
+                    <td className="px-4 py-3.5">
+                      <div className="flex justify-end gap-1.5">
+                        <button type="button" className="btn-secondary !p-1.5" aria-label={`Add seats to ${event.name}`}
+                          onClick={() => open('seats', event)}><Users className="h-3.5 w-3.5" /></button>
+                        <button type="button" className="btn-secondary !p-1.5" aria-label={`Edit ${event.name}`}
+                          onClick={() => open('edit', event)}><Pencil className="h-3.5 w-3.5" /></button>
+                        <button type="button" className="btn-danger !p-1.5" aria-label={`Delete ${event.name}`}
+                          onClick={() => open('delete', event)}><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
                     </td>
                   </tr>
@@ -259,11 +260,11 @@ export function Admin() {
       {mode === 'delete' && active && (
         <Modal title="Archive this event?" description="It will disappear from listings but booking history is kept."
           onClose={() => setMode(null)}>
-          <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{active.name}</div>
-          {formError && <p role="alert" className="mt-3 text-sm text-rose-600">{formError}</p>}
-          <div className="mt-5 flex gap-3">
+          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-[13px] text-red-700">{active.name}</div>
+          {formError && <p role="alert" className="mt-3 text-[13px] text-red-600">{formError}</p>}
+          <div className="mt-5 flex gap-2">
             <button type="button" className="btn-secondary flex-1" onClick={() => setMode(null)}>Keep event</button>
-            <button type="button" className="btn-danger flex-1" onClick={removeEvent} disabled={busy}>
+            <button type="button" className="btn-danger-solid flex-1" onClick={removeEvent} disabled={busy}>
               {busy ? 'Archiving…' : 'Archive event'}
             </button>
           </div>
@@ -276,8 +277,8 @@ export function Admin() {
           <form onSubmit={(event) => { event.preventDefault(); void addSeats(); }} className="space-y-4">
             <TextField label="Seats to add" type="number" min="1" step="1" value={seats}
               onChange={(event) => setSeats(Number(event.target.value))} />
-            {formError && <p role="alert" className="text-sm text-rose-600">{formError}</p>}
-            <div className="flex gap-3">
+            {formError && <p role="alert" className="text-[13px] text-red-600">{formError}</p>}
+            <div className="flex gap-2">
               <button type="button" className="btn-secondary flex-1" onClick={() => setMode(null)}>Cancel</button>
               <button type="submit" className="btn-primary flex-1" disabled={busy}>{busy ? 'Adding…' : 'Add seats'}</button>
             </div>

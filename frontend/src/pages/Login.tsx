@@ -42,10 +42,10 @@ export function Login() {
 
   return (
     <AuthShell title="Welcome back" subtitle="Sign in to manage your bookings and discover events."
-      footer={<>New here? <Link className="font-semibold text-brand-600 hover:underline" to="/register">Create an account</Link></>}>
+      footer={<>New here? <Link className="font-medium text-ink underline underline-offset-4" to="/register">Create an account</Link></>}>
       <form onSubmit={submit} noValidate className="space-y-4">
         {serverError && (
-          <div role="alert" className="flex items-start gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+          <div role="alert" className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-[13px] text-red-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{serverError}
           </div>
         )}

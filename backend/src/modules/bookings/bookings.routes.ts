@@ -6,7 +6,8 @@ const router = Router();
 
 router.get('/me', requireAuth, async (req, res, next) => {
   try {
-    res.status(200).json({ data: await getMyBookings(req.accessToken!, req.user!.id) });
+    const includeCancelled = req.query.include_cancelled === 'true';
+    res.status(200).json({ data: await getMyBookings(req.accessToken!, req.user!.id, includeCancelled) });
   } catch (error) {
     next(error);
   }

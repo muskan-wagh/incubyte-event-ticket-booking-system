@@ -32,7 +32,8 @@ Objectives:
 1. Satisfy **every** mandatory PDF requirement (no skipped/simplified/replaced features).
 2. Demonstrate a visible **Red → Green → Refactor** sequence in Git history for backend logic.
 3. Keep architecture clean, modular, typed, and maintainable (SOLID, thin controllers, tested services/RPCs).
-4. Be transparent about AI usage (co-author trailers, `README.md#my-ai-usage`, full `prompts/` history).
+4. Be transparent about AI usage (`README.md#my-ai-usage`, full `prompts/` history; no fabricated
+   co-author trailer on new commits — see §17).
 5. Provide reproducible local setup, real test output, screenshots, and a requirement-to-evidence map.
 
 ---
@@ -80,7 +81,7 @@ Objectives:
 | R34 | Meaningful high-coverage backend tests | §15 | Vitest + Supertest suites | executed JSON + text report |
 | R35 | Clean code, SOLID, comments, naming | §4, §23 | layered structure | review + lint/typecheck |
 | R36 | Frequent descriptive commits | §17 | conventional commits | `git log` |
-| R37 | AI co-author trailer on AI-assisted commits | §17, §18 | commit trailers | `git log --format='%B'` |
+| R37 | AI usage disclosed honestly (no fabricated co-author) | §17, §18 | README + `prompts/` | content check + `git log --format='%B'` |
 | R38 | README with all mandatory sections incl. **My AI Usage** | §20 | `README.md` | content check |
 | R39 | Test report with **actual** results | §21 | `docs/test-report.md` + JSON | command output pasted verbatim |
 | R40 | Screenshots | §21 | `screenshots/*.png` | files present + README embeds |
@@ -528,13 +529,13 @@ Tests are executed every time; no pass is claimed without actual command output.
 
 - Keep `main`; small conventional commits (`test:`, `feat:`, `refactor:`, `docs:`, `fix:`, `chore:`),
   descriptive bodies explaining the TDD step. No force-push, no squashing that hides RED/GREEN pairs.
-- Every AI-assisted commit ends with a blank line then:
-  ```
-  Co-authored-by: OpenCode <AI@users.noreply.github.com>
-  ```
-  (Tool identity: OpenCode, model `hy4-flash-free`; generic noreply address supplied by the brief — no
-  fabricated person.) Human-only commits (e.g., the existing `Initial commit`) keep their own authorship.
-- Phase 0 documentation commit will carry the trailer because AI produced this plan/schema.
+- Amendment: the early AI-assisted commits already on `origin/main` contain the sample `Co-authored-by`
+  trailer from the brief, whose `users.noreply.github.com` address is a generic placeholder rather than
+  a real GitHub account. Public history is intentionally left untouched (no rewrite, no force-push).
+  New commits therefore carry **no** co-author trailer — no OpenCode, ChatGPT, Claude, Gemini or other
+  account, and no invented identity or email. Tool identity is OpenCode (model `hy4-flash-free`),
+  disclosed in `README.md#my-ai-usage` and in the verbatim `prompts/` export; the human author is the
+  sole author of every commit.
 
 ---
 
@@ -625,7 +626,7 @@ via platform redeploy; no secrets committed. Deployment link added to README onl
 | Responsive layouts | screenshots at 375/768/1440 px |
 | No console errors | browser console capture |
 | No exposed secrets | secret-scan output + `.env.example` review |
-| Git history + co-author trailers | `git log --format='%h %s%n%b'` |
+| Git history + documented AI usage | `git log --format='%h %s%n%b'`, README, `prompts/` |
 | README + prompts folder | file listing + content check |
 | Fresh public repo | remote URL + initial commit date (already verified) |
 

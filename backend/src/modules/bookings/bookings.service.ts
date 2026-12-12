@@ -13,13 +13,20 @@ export interface BookingDto {
   event: { id: string; name: string; venue: string; category: string; starts_at: string } | null;
 }
 
-export async function getMyBookings(token: string, userId: string): Promise<BookingDto[]> {
+export async function getMyBookings(
+  token: string,
+  userId: string,
+  includeCancelled = false,
+): Promise<BookingDto[]> {
   const rows = await rest<any[]>('bookings', {
     jwt: token,
     params: {
       select: 'id,event_id,tickets,unit_price,total_price,booked_at,status,cancelled_at,'
         + 'event:events(id,name,venue,category,starts_at)',
       user_id: `eq.${encodeURIComponent(userId)}`,
+      // The main list only shows live bookings; cancelled ones remain in the
+      // database for history and are returned on explicit request.
+      ...(includeCancelled ? {} : { status: 'eq.confirmed' }),
       order: 'booked_at.desc',
     },
   });

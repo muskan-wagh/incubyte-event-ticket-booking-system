@@ -1,24 +1,25 @@
 
 > incubyte-events-frontend@1.0.0 test
-> vitest run --run
+> vitest run
 
 The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 
  RUN  v2.1.9 /home/maahi/Desktop/incubyte-event-ticket-booking-system/frontend
 
-(node:12778) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/maahi/Desktop/incubyte-event-ticket-booking-system/frontend/postcss.config.js is not specified and it doesn't parse as CommonJS.
+(node:52934) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/maahi/Desktop/incubyte-event-ticket-booking-system/frontend/postcss.config.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /home/maahi/Desktop/incubyte-event-ticket-booking-system/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-stderr | src/tests/components.test.tsx > Forms and lists > shows inline validation errors on the registration form
+stderr | src/tests/components.test.tsx > EventCard > disables the book button for sold-out events
 ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
 ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
 
- ✓ src/tests/components.test.tsx (6 tests) 828ms
-   ✓ Forms and lists > shows inline validation errors on the registration form 365ms
+ ✓ src/tests/components.test.tsx (11 tests) 1472ms
+   ✓ EventCard > disables the book button for sold-out events 320ms
+   ✓ Forms and lists > shows inline validation errors on the registration form 353ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  19:01:18
-   Duration  4.43s (transform 424ms, setup 441ms, collect 641ms, tests 828ms, environment 1.19s, prepare 793ms)
+      Tests  11 passed (11)
+   Start at  20:08:26
+   Duration  5.80s (transform 580ms, setup 463ms, collect 908ms, tests 1.47s, environment 1.48s, prepare 897ms)
 

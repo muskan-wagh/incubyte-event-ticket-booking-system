@@ -6,10 +6,33 @@ export const dateTime = (value: string) =>
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
   }).format(new Date(value));
 
-export const categoryClasses: Record<string, string> = {
-  concert: 'bg-fuchsia-50 text-fuchsia-700',
-  conference: 'bg-brand-50 text-brand-700',
-  sports: 'bg-amber-50 text-amber-700',
-  theatre: 'bg-emerald-50 text-emerald-700',
-  other: 'bg-slate-100 text-slate-600',
-};
+export const dateLong = (value: string) =>
+  new Intl.DateTimeFormat('en-IN', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  }).format(new Date(value));
+
+export const timeOnly = (value: string) =>
+  new Intl.DateTimeFormat('en-IN', {
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  }).format(new Date(value));
+
+export const categoryLabel = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1);
+
+export interface EventStatus {
+  label: string;
+  tone: 'open' | 'low' | 'closed';
+}
+
+export function eventStatus(event: {
+  has_started: boolean;
+  is_sold_out: boolean;
+  available_seats: number;
+}): EventStatus {
+  if (event.has_started) return { label: 'Event started', tone: 'closed' };
+  if (event.is_sold_out || event.available_seats === 0) return { label: 'Sold out', tone: 'closed' };
+  if (event.available_seats <= 10) {
+    return { label: `Only ${event.available_seats} seats left`, tone: 'low' };
+  }
+  return { label: `${event.available_seats} seats available`, tone: 'open' };
+}

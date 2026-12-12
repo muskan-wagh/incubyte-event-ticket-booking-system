@@ -5,18 +5,32 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       colors: {
-        ink: '#0f172a',
-        brand: {
-          50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
-          400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
-          800: '#3730a3', 900: '#312e81',
+        canvas: '#fafafa',
+        surface: '#ffffff',
+        line: '#e5e5e5',
+        ink: {
+          DEFAULT: '#0a0a0a',
+          soft: '#171717',
+          muted: '#525252',
+          faint: '#737373',
+          ghost: '#a3a3a3',
         },
       },
       boxShadow: {
-        card: '0 10px 30px -12px rgba(15, 23, 42, 0.18)',
-        glow: '0 0 0 4px rgba(99, 102, 241, 0.15)',
+        card: '0 1px 2px rgba(10, 10, 10, 0.04)',
+        pop: '0 12px 32px -12px rgba(10, 10, 10, 0.22)',
+      },
+      keyframes: {
+        'fade-in': {
+          from: { opacity: '0', transform: 'translateY(4px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 150ms ease-out',
       },
     },
   },
