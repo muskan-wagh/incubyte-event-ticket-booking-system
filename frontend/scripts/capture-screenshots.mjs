@@ -25,6 +25,10 @@ const shot = async (name) => {
   console.log('saved', name);
 };
 
+await page.goto('http://localhost:5173/register');
+await page.getByRole('heading', { name: 'Create your account' }).waitFor();
+await shot('01-registration.png');
+
 const login = async (email, password) => {
   await page.goto('http://localhost:5173/login');
   await page.getByPlaceholder('you@example.com').fill(email);
@@ -38,6 +42,7 @@ await login('user@incubyte.test', 'User@12345');
 // Let the success toast disappear so screenshots show the app, not a notification.
 await page.waitForTimeout(4800);
 await page.getByRole('link', { name: /View details for/ }).first().waitFor({ timeout: 15000 });
+await shot('02-events.png');
 
 // Open the first event's details page.
 await page.getByRole('link', { name: /View details for/ }).first().click();

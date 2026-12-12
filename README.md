@@ -239,11 +239,8 @@ Real screenshots captured from the running app with Playwright (`cd frontend && 
 
 | Screenshot | Preview |
 |---|---|
-| Event details | ![Event details](screenshots/04-event-details.png) |
-| Booking confirmation | ![Booking modal](screenshots/05-booking-modal.png) |
-| My bookings | ![My bookings](screenshots/06-my-bookings.png) |
-| Admin | ![Admin dashboard](screenshots/07-admin-dashboard.png) |
-| Mobile (375 px) | ![Mobile events](screenshots/08-mobile-events.png) |
+| Registration | ![Registration](screenshots/01-registration.png) |
+| Events | ![Events](screenshots/02-events.png) |
 
 Browser console/page errors during capture: **0** (see `screenshots/console-errors.txt`).
 
