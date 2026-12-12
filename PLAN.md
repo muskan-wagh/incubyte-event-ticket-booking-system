@@ -9,7 +9,11 @@
 > so the backend calls PostgREST with the caller's JWT and admin writes use `SECURITY DEFINER`
 > RPCs; (3) the project already contains an unrelated `public.profiles` table with a `bigint` id,
 > so our profile table is named **`public.incubyte_profiles`** everywhere (schema, seed, backend).
-> The original plan below is preserved; these three amendments are the only deviations.
+> **Post-implementation amendment (2026-12-12):** the application is implemented and deployed-ready;
+> production settings and smoke tests are documented in [`DEPLOYMENT.md`](DEPLOYMENT.md). The scope
+> guard below is historical and no longer reflects the repository state.
+>
+> The original plan below is preserved; these amendments are the only deviations.
 >
 > Source of truth: `/home/maahi/Downloads/Event Ticket Booking System Incubyte Assessment.pdf`
 > (4 pages, read in full via `pdftotext -layout` on 2026-12-11). Local paths are for reference only and

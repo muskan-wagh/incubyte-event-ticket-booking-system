@@ -2,7 +2,12 @@ import type {
   AuthResponse, Booking, EventInput, EventItem, Paged, SearchParams, User,
 } from './types';
 
-const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+// Vite inlines this at build time. Local dev may fall back to the default
+// backend port; a production build without the variable fails with a clear
+// in-app error instead of silently calling localhost.
+const API_URL = (
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:4000' : '')
+).replace(/\/$/, '');
 
 export class ApiClientError extends Error {
   constructor(
@@ -20,6 +25,9 @@ async function request<T>(
   path: string,
   options: { method?: string; body?: unknown; token?: string } = {},
 ): Promise<T> {
+  if (!API_URL) {
+    throw new ApiClientError(0, 'CONFIG_ERROR', 'Backend URL is not configured (VITE_API_URL).');
+  }
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
 

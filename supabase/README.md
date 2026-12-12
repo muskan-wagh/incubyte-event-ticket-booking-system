@@ -1,7 +1,8 @@
 # Supabase — schema, seed and database notes
 
-> **Phase 0 status:** the SQL files here are a *proposed design* and have **not** been applied to any
-> database yet. They will be applied in Phase 1 after the plan is approved.
+> **Status:** this schema is implemented and has been applied to the development Supabase project.
+> For production setup and verification, follow [`DEPLOYMENT.md`](../DEPLOYMENT.md). The seed file is
+> for local development only — do not run it against a production project.
 
 ## Files
 
@@ -22,7 +23,7 @@
 ```sql
 select table_name from information_schema.tables
  where table_schema = 'public' order by table_name;
--- expect: bookings, event_categories, event_listings (view), events, profiles
+-- expect: bookings, event_categories, event_listings (view), events, incubyte_profiles
 
 select id, event_code, available_seats from public.events order by starts_at;
 select p.email, p.role from public.incubyte_profiles p order by p.email;
@@ -58,13 +59,13 @@ production project. Delete these users or rotate passwords before exposing a pro
 - `auth.users` is owned by Supabase Auth. A trigger `on_auth_user_created` runs `handle_new_user()`,
   which inserts a `public.incubyte_profiles` row with the role **hard-coded to `'user'`**. Client metadata is
   never used for roles, so a user cannot register as an admin.
-- Only privileged SQL or a service-role client can change `profiles.role`; the
-  `prevent_role_self_assignment()` trigger and column-level grants enforce this.
-- RLS is enabled on `profiles`, `event_categories`, `events`, and `bookings`. Users can read active
-  events and their own bookings; there are **no** client write policies for events/bookings — all writes
-  go through the backend.
-- The backend connects with a `service_role`/privileged DB client (which bypasses RLS) and performs its
-  own JWT verification and role checks. RLS is defense in depth for direct PostgREST access.
+- Only privileged SQL can change `incubyte_profiles.role`; the `prevent_role_self_assignment()`
+  trigger and column-level grants enforce this.
+- RLS is enabled on `incubyte_profiles`, `event_categories`, `events`, and `bookings`. Users can read
+  active events and their own bookings; there are **no** client write policies for events/bookings —
+  all writes go through the backend.
+- The backend calls PostgREST with the anon key plus the **caller's JWT**, so RLS still applies. Admin
+  writes go through `SECURITY DEFINER` RPCs that re-check `is_admin()`. No service-role key is needed.
 - Inventory mutations use `SECURITY DEFINER` functions with a pinned `search_path` and restricted
   `EXECUTE` grants.
 

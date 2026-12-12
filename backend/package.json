@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "description": "Event Ticket Booking System REST API",
+  "engines": {
+    "node": ">=20.0.0 <24.0.0"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",

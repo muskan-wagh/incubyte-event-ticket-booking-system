@@ -11,6 +11,10 @@ import bookingsRoutes from './modules/bookings/bookings.routes';
 export function createApp() {
   const app = express();
 
+  // Render terminates TLS at its proxy; trust one hop so rate limiting sees
+  // the real client IP instead of the proxy address.
+  app.set('trust proxy', 1);
+
   app.use(helmet());
   app.use(cors({
     origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),

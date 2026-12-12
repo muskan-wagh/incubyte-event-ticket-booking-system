@@ -2,6 +2,9 @@
   "name": "incubyte-events-frontend",
   "private": true,
   "version": "1.0.0",
+  "engines": {
+    "node": ">=20.0.0 <24.0.0"
+  },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",

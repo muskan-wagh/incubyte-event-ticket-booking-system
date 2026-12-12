@@ -292,6 +292,7 @@ Complete, unedited AI conversation history is preserved in [`prompts/`](prompts/
 
 ## Deployment
 
-Optional (brownie points) and deferred until all tests pass: frontend on Vercel/Netlify, backend on
-Render/Railway/Fly.io, Supabase as the managed database. CORS must be updated to the deployed origin;
-no secrets in the repository.
+Frontend: Vercel · Backend: Render · Database/Auth: Supabase. See
+[`DEPLOYMENT.md`](DEPLOYMENT.md) for exact platform settings, environment variables, production
+checks and the smoke-test checklist. Deployment is only reported as successful after live URLs are
+tested.
